@@ -24,19 +24,10 @@ export class AesDecode implements INodeType {
 		credentials: [
 			{
 				name: 'aesDecodeApi',
-				required: false,
+				required: true,
 			},
 		],
 		properties: [
-			{
-				displayName: 'Code',
-				name: 'code',
-				type: 'string',
-				default: '',
-				required: true,
-				placeholder: 'Secret key string',
-				description: 'AES key used for decryption (UTF-8 string)',
-			},
 			{
 				displayName: 'Data',
 				name: 'data',
@@ -57,21 +48,15 @@ export class AesDecode implements INodeType {
 
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 			try {
-				let code = this.getNodeParameter('code', itemIndex, '') as string;
 				const data = this.getNodeParameter('data', itemIndex, '') as string;
+				const creds = await this.getCredentials('aesDecodeApi');
+				const code = (creds?.code as string) || '';
 
-				// Prefer credential code if provided
-				try {
-					const creds = await this.getCredentials('aesDecodeApi');
-					if (creds && typeof creds.code === 'string' && creds.code.trim()) {
-						code = creds.code as string;
-					}
-				} catch (_noCreds) {
-					// credentials not set; ignore
+				if (!code) {
+					throw new NodeOperationError(this.getNode(), 'Missing credential code. Please configure AES Decode API credentials.', { itemIndex });
 				}
-
-				if (!code || !data) {
-					throw new NodeOperationError(this.getNode(), 'Parameters "code" and "data" are required.', { itemIndex });
+				if (!data) {
+					throw new NodeOperationError(this.getNode(), 'Parameter "data" is required.', { itemIndex });
 				}
 
 				// Perform AES-ECB decryption with PKCS7 padding as in decode.js

@@ -11,7 +11,7 @@ export class AesDecodeApi implements ICredentialType {
 			name: 'code',
 			type: 'string',
 			typeOptions: {
-				password: true,
+				password: false,
 			},
 			default: '',
 			description: 'AES key (UTF-8 string) used for decryption',
